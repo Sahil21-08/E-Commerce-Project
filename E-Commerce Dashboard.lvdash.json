@@ -1,0 +1,728 @@
+{
+  "datasets": [
+    {
+      "name": "dim_product",
+      "displayName": "Dim Product",
+      "config": {
+        "version": "1.1",
+        "source": "workspace.gold.dim_product",
+        "comment": "Product dimension",
+        "dimensions": [
+          {
+            "expr": "product_key"
+          },
+          {
+            "expr": "product_id"
+          },
+          {
+            "expr": "category"
+          },
+          {
+            "expr": "list_price"
+          },
+          {
+            "expr": "launch_date"
+          }
+        ]
+      }
+    },
+    {
+      "name": "dim_customer",
+      "displayName": "Dim Customer",
+      "config": {
+        "source": "workspace.gold.dim_customer",
+        "measures": [
+          {
+            "name": "customer_count",
+            "expr": "COUNT(1)"
+          }
+        ],
+        "version": "1.1",
+        "comment": "Customer dimension",
+        "dimensions": [
+          {
+            "expr": "customer_key"
+          },
+          {
+            "expr": "customer_id"
+          },
+          {
+            "expr": "customer_city"
+          },
+          {
+            "expr": "customer_state"
+          },
+          {
+            "expr": "city_tier"
+          },
+          {
+            "expr": "signup_date"
+          }
+        ]
+      }
+    },
+    {
+      "name": "dim_seller",
+      "displayName": "Dim Seller",
+      "config": {
+        "version": "1.1",
+        "source": "workspace.gold.dim_seller",
+        "comment": "Seller dimension",
+        "dimensions": [
+          {
+            "expr": "seller_key"
+          },
+          {
+            "expr": "seller_id"
+          },
+          {
+            "expr": "seller_city"
+          },
+          {
+            "expr": "seller_state"
+          },
+          {
+            "expr": "tier"
+          },
+          {
+            "expr": "onboarded_date"
+          }
+        ]
+      }
+    },
+    {
+      "name": "fact_orders",
+      "displayName": "Fact Orders",
+      "config": {
+        "source": "workspace.gold.fact_orders",
+        "measures": [
+          {
+            "name": "total_revenue",
+            "expr": "SUM(net_line_amount)",
+            "format": {
+              "type": "currency",
+              "currencyCode": "INR",
+              "abbreviation": "compact",
+              "decimalPlaces": {
+                "type": "exact",
+                "places": 1.0
+              }
+            }
+          },
+          {
+            "name": "order_count",
+            "expr": "COUNT(DISTINCT order_id)"
+          },
+          {
+            "name": "avg_order_value",
+            "expr": "SUM(net_line_amount) / COUNT(DISTINCT order_id)",
+            "format": {
+              "type": "currency",
+              "currencyCode": "INR",
+              "abbreviation": "compact",
+              "decimalPlaces": {
+                "type": "exact",
+                "places": 1.0
+              }
+            }
+          }
+        ],
+        "version": "1.1",
+        "comment": "Order-line facts from the market dataset gold star schema",
+        "dimensions": [
+          {
+            "expr": "order_id"
+          },
+          {
+            "expr": "item_seq"
+          },
+          {
+            "expr": "customer_key"
+          },
+          {
+            "expr": "product_key"
+          },
+          {
+            "expr": "seller_key"
+          },
+          {
+            "expr": "order_date_key"
+          },
+          {
+            "expr": "order_status"
+          },
+          {
+            "expr": "payment_method"
+          }
+        ]
+      }
+    },
+    {
+      "name": "dim_date",
+      "displayName": "Dim Date",
+      "config": {
+        "version": "1.1",
+        "source": "workspace.gold.dim_date",
+        "comment": "Calendar dimension",
+        "dimensions": [
+          {
+            "expr": "`date_key`"
+          },
+          {
+            "expr": "`date`"
+          },
+          {
+            "expr": "`year`"
+          },
+          {
+            "expr": "`quarter`"
+          },
+          {
+            "expr": "`month`"
+          },
+          {
+            "expr": "`month_name`"
+          },
+          {
+            "expr": "`day_name`"
+          },
+          {
+            "expr": "`is_weekend`"
+          }
+        ]
+      }
+    }
+  ],
+  "relationshipGraphs": [
+    {
+      "sources": [
+        {
+          "name": "Dim_Product",
+          "datasetName": "dim_product"
+        },
+        {
+          "name": "Dim_Customer",
+          "datasetName": "dim_customer"
+        },
+        {
+          "name": "Dim_Seller",
+          "datasetName": "dim_seller"
+        },
+        {
+          "name": "Fact_Orders",
+          "datasetName": "fact_orders"
+        },
+        {
+          "name": "Dim_Date",
+          "datasetName": "dim_date"
+        }
+      ],
+      "relationships": [
+        {
+          "name": "relationship_0",
+          "from": "Fact_Orders",
+          "to": "Dim_Customer",
+          "on": "`Fact_Orders`.`customer_key` = `Dim_Customer`.`customer_key`",
+          "cardinality": "CARDINALITY_MANY_TO_ONE"
+        },
+        {
+          "name": "relationship_1",
+          "from": "Fact_Orders",
+          "to": "Dim_Product",
+          "on": "`Fact_Orders`.`product_key` = `Dim_Product`.`product_key`",
+          "cardinality": "CARDINALITY_MANY_TO_ONE"
+        },
+        {
+          "name": "relationship_2",
+          "from": "Fact_Orders",
+          "to": "Dim_Seller",
+          "on": "`Fact_Orders`.`seller_key` = `Dim_Seller`.`seller_key`",
+          "cardinality": "CARDINALITY_MANY_TO_ONE"
+        },
+        {
+          "name": "relationship_3",
+          "from": "Fact_Orders",
+          "to": "Dim_Date",
+          "on": "`Fact_Orders`.`order_date_key` = `Dim_Date`.`date_key`",
+          "cardinality": "CARDINALITY_MANY_TO_ONE"
+        }
+      ]
+    }
+  ],
+  "pages": [
+    {
+      "name": "fe1c37a7",
+      "displayName": "E-Commerce Dashboard",
+      "layout": [
+        {
+          "widget": {
+            "name": "total_revenue_counter",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "fields": [
+                    {
+                      "name": "measure(Fact_Orders__total_revenue)",
+                      "expression": "MEASURE(`Fact_Orders`.`total_revenue`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showTitle": true,
+                "title": "Total Revenue"
+              },
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "measure(Fact_Orders__total_revenue)"
+                }
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 0,
+            "width": 3,
+            "height": 4
+          }
+        },
+        {
+          "widget": {
+            "name": "total_orders_counter",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "fields": [
+                    {
+                      "name": "measure(Fact_Orders__order_count)",
+                      "expression": "MEASURE(`Fact_Orders`.`order_count`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showTitle": true,
+                "title": "Total Orders"
+              },
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "measure(Fact_Orders__order_count)"
+                }
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 3,
+            "y": 0,
+            "width": 3,
+            "height": 4
+          }
+        },
+        {
+          "widget": {
+            "name": "avg_order_value_counter",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "fields": [
+                    {
+                      "name": "measure(Fact_Orders__avg_order_value)",
+                      "expression": "MEASURE(`Fact_Orders`.`avg_order_value`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showTitle": true,
+                "title": "Average Order Value"
+              },
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "measure(Fact_Orders__avg_order_value)"
+                }
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 6,
+            "y": 0,
+            "width": 3,
+            "height": 4
+          }
+        },
+        {
+          "widget": {
+            "name": "total_customers_counter",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "fields": [
+                    {
+                      "name": "measure(Dim_Customer__customer_count)",
+                      "expression": "MEASURE(`Dim_Customer`.`customer_count`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showTitle": true,
+                "title": "Total Customers"
+              },
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "measure(Dim_Customer__customer_count)"
+                }
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 9,
+            "y": 0,
+            "width": 3,
+            "height": 4
+          }
+        },
+        {
+          "widget": {
+            "name": "revenue_by_month_line",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "fields": [
+                    {
+                      "name": "monthly(Dim_Date__date)",
+                      "expression": "DATE_TRUNC(\"MONTH\", `Dim_Date`.`date`)"
+                    },
+                    {
+                      "name": "measure(Fact_Orders__total_revenue)",
+                      "expression": "MEASURE(`Fact_Orders`.`total_revenue`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showTitle": true,
+                "title": {
+                  "value": "Revenue by Month",
+                  "fields": []
+                }
+              },
+              "version": 3,
+              "mark": {
+                "lineShape": "smooth"
+              },
+              "widgetType": "line",
+              "encodings": {
+                "x": {
+                  "fieldName": "monthly(Dim_Date__date)",
+                  "scale": {
+                    "type": "temporal"
+                  }
+                },
+                "y": {
+                  "fieldName": "measure(Fact_Orders__total_revenue)",
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                }
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 4,
+            "width": 12,
+            "height": 11
+          }
+        },
+        {
+          "widget": {
+            "name": "revenue_by_category_bar",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "fields": [
+                    {
+                      "name": "Dim_Product__category",
+                      "expression": "`Dim_Product`.`category`"
+                    },
+                    {
+                      "name": "measure(Fact_Orders__total_revenue)",
+                      "expression": "MEASURE(`Fact_Orders`.`total_revenue`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showTitle": true,
+                "title": "Revenue by Product Category"
+              },
+              "version": 3,
+              "widgetType": "bar",
+              "encodings": {
+                "x": {
+                  "fieldName": "Dim_Product__category",
+                  "scale": {
+                    "type": "categorical",
+                    "sort": {
+                      "by": "y-reversed"
+                    }
+                  }
+                },
+                "y": {
+                  "fieldName": "measure(Fact_Orders__total_revenue)",
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                }
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 15,
+            "width": 6,
+            "height": 11
+          }
+        },
+        {
+          "widget": {
+            "name": "revenue_by_state_bar",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "fields": [
+                    {
+                      "name": "Dim_Customer__customer_state",
+                      "expression": "`Dim_Customer`.`customer_state`"
+                    },
+                    {
+                      "name": "measure(Fact_Orders__total_revenue)",
+                      "expression": "MEASURE(`Fact_Orders`.`total_revenue`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showTitle": true,
+                "title": "Revenue by Customer State"
+              },
+              "version": 3,
+              "widgetType": "bar",
+              "encodings": {
+                "x": {
+                  "fieldName": "Dim_Customer__customer_state",
+                  "scale": {
+                    "categorySize": {
+                      "number": 10,
+                      "type": "number-of-categories"
+                    },
+                    "type": "categorical",
+                    "sort": {
+                      "by": "y-reversed"
+                    }
+                  }
+                },
+                "y": {
+                  "fieldName": "measure(Fact_Orders__total_revenue)",
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                }
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 6,
+            "y": 15,
+            "width": 6,
+            "height": 11
+          }
+        },
+        {
+          "widget": {
+            "name": "revenue_by_payment_pie",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "fields": [
+                    {
+                      "name": "measure(Fact_Orders__total_revenue)",
+                      "expression": "MEASURE(`Fact_Orders`.`total_revenue`)"
+                    },
+                    {
+                      "name": "Fact_Orders__payment_method",
+                      "expression": "`Fact_Orders`.`payment_method`"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showTitle": true,
+                "title": "Revenue by Payment Method"
+              },
+              "version": 3,
+              "widgetType": "pie",
+              "encodings": {
+                "angle": {
+                  "fieldName": "measure(Fact_Orders__total_revenue)",
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                },
+                "color": {
+                  "fieldName": "Fact_Orders__payment_method",
+                  "scale": {
+                    "type": "categorical"
+                  }
+                }
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 26,
+            "width": 6,
+            "height": 11
+          }
+        },
+        {
+          "widget": {
+            "name": "revenue_by_seller_tier_bar",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "fields": [
+                    {
+                      "name": "Dim_Seller__tier",
+                      "expression": "`Dim_Seller`.`tier`"
+                    },
+                    {
+                      "name": "measure(Fact_Orders__total_revenue)",
+                      "expression": "MEASURE(`Fact_Orders`.`total_revenue`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showTitle": true,
+                "title": "Revenue by Seller Tier"
+              },
+              "version": 3,
+              "widgetType": "bar",
+              "encodings": {
+                "x": {
+                  "fieldName": "Dim_Seller__tier",
+                  "scale": {
+                    "type": "categorical",
+                    "sort": {
+                      "by": "y-reversed"
+                    }
+                  }
+                },
+                "y": {
+                  "fieldName": "measure(Fact_Orders__total_revenue)",
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                }
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 6,
+            "y": 26,
+            "width": 6,
+            "height": 11
+          }
+        }
+      ],
+      "pageType": "PAGE_TYPE_CANVAS",
+      "layoutVersion": "GRID_V1"
+    }
+  ],
+  "uiSettings": {
+    "theme": {
+      "visualizationColors": [
+        "#15AFDD",
+        "#2375A8",
+        "#52A870",
+        "#C85070",
+        "#C89930"
+      ],
+      "widgetHeaderAlignment": "ALIGNMENT_UNSPECIFIED"
+    },
+    "applyModeEnabled": false
+  }
+}
